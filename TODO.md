@@ -1,8 +1,7 @@
 # To do
 
-- [ ] **Deploy the phone layout fixes** (commit `10e4fd0`). In cPanel → Git Version Control →
-      Manage → Pull or Deploy, click **Update from Remote**, then **Deploy HEAD Commit**. Until
-      then, small phones have to scroll to see the result after a guess.
+- [x] **Deploy the phone layout fixes** (commit `10e4fd0`). Deployed 2026-11-26, along with the
+      IT admins page.
 - [ ] **Check the rate limit sees each player separately.** In phpMyAdmin, open the
       `submissions` table and check that the `ip_hash` values differ between players. If they're
       all identical, every player shares one limit of 30 scores an hour and the API needs
