@@ -9,6 +9,7 @@ A browser game: you see a celebrity's photo and type their name.
 - **662 celebrities** across Movies & TV, Music, Sports, and Public Figures, with photos from Wikipedia.
 - **Two difficulties:** Human (228 household names) and Perfect Human Specimen (434 people you'd recognize but might not be able to name).
 - **Daily challenge:** the same 10 celebrities for everyone each day, one try per difficulty.
+- **Lookalikes:** a quick quiz with two famous lookalikes side by side, like Javier Bardem and Jeffrey Dean Morgan. Tap the one the question names.
 - **Deep cuts:** bonus points for answering with a lesser-known name, like Jimmy Donaldson for MrBeast.
 - **Leaderboards:** one for each day's challenge, and one for each difficulty and category for random games. On desktop they sit beside the game.
 - **Forgiving answers:** a last name alone counts, and so do small typos and missing accents.
@@ -75,6 +76,7 @@ Scores come from the browser, so the leaderboard can't fully stop someone determ
 
 Everything in `public/` is the website:
 
+- `lookalikes.js`: the pairs for the Lookalikes quiz, as two Wikipedia page titles each. To add a pair, add a line; both people need a clear photo on Wikipedia.
 - `celebrities.js`: the list of celebrities by category. Each category has a `people` list (Human) and a `hard` list (Perfect Human Specimen). Each entry is a Wikipedia page title, plus any other popular names that count as correct (`aliases`) and any lesser-known names worth the deep-cut bonus (`deep`).
 - `game.js`: the game logic. It fetches photos from the Wikipedia REST API, checks answers, runs the daily challenge (a shuffle seeded by the date, so everyone gets the same deck), and talks to the leaderboard.
 - `index.html` / `style.css`: the page and its styling. The colours come from a ten-colour dusk palette.

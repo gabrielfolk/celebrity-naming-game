@@ -28,6 +28,9 @@ let round = 0;
 let score = 0;
 let streak = 0;
 let current = null; // { name, answers, image }
+let lookalikes = false; // playing the Lookalikes quiz instead of naming photos
+let pairDeck = [];
+let currentPair = null; // { people: [celeb, celeb], answer: 0 or 1 }
 let roundOver = false;
 let history = [];
 let gameId = 0; // bumped on start/leave so a photo still loading for an old game is ignored
@@ -195,7 +198,7 @@ function save(key, value) {
 const dailyKey = (date, m) => `celeb:daily:${date}:${m}`;
 
 function show(screen) {
-  for (const id of ["start-screen", "game-screen", "end-screen", "leaderboard-screen"]) {
+  for (const id of ["start-screen", "game-screen", "lookalike-screen", "end-screen", "leaderboard-screen"]) {
     $(id).hidden = id !== screen;
   }
   $("home-btn").hidden = screen === "start-screen";
@@ -275,7 +278,7 @@ function renderCategories() {
 }
 
 function goHome() {
-  const inGame = !$("game-screen").hidden;
+  const inGame = !$("game-screen").hidden || !$("lookalike-screen").hidden;
   if (inGame && dailyDate && !confirm("Leave the daily challenge? You won't be able to play it again today.")) return;
   if (inGame && !dailyDate && history.length > 0 && !confirm("Leave this game? Your score will be lost.")) return;
   showCategoryPicker();
@@ -293,6 +296,7 @@ function showCategoryPicker() {
 
 function startGame(cat = category, date = null) {
   gameId++;
+  lookalikes = false;
   category = cat;
   dailyDate = date;
   totalRounds = Math.min(ROUNDS, pool(cat).length);
@@ -434,13 +438,122 @@ function endGame() {
   renderDaily();
   $("restart-btn").hidden = !!dailyDate;
 
-  // Only full games go on the leaderboard.
-  const canSubmit = ONLINE && history.length === ROUNDS;
+  // Only full games go on the leaderboard, and Lookalikes has no board.
+  const canSubmit = ONLINE && history.length === ROUNDS && !lookalikes;
   $("submit-form").hidden = !canSubmit;
   $("submit-form").querySelector("button").disabled = false;
   $("nickname-input").value = load("celeb:nickname") || "";
-  $("submit-status").textContent = ONLINE ? "" : "Scores can be saved on the website version of the game.";
+  $("submit-status").textContent = lookalikes
+    ? "Lookalikes is just for fun, so it has no leaderboard."
+    : ONLINE ? "" : "Scores can be saved on the website version of the game.";
   $("end-board").hidden = true;
+}
+
+// ---------- Lookalikes ----------
+
+// Two people who get mixed up, side by side: tap the one the question names.
+// A point for each right answer, and no leaderboard.
+function startLookalikes() {
+  gameId++;
+  lookalikes = true;
+  dailyDate = null;
+  totalRounds = Math.min(ROUNDS, LOOKALIKES.length);
+  $("category-label").textContent = "🪞 Lookalikes";
+  $("category-label").hidden = false;
+  pairDeck = shuffle(LOOKALIKES);
+  round = score = streak = 0;
+  history = [];
+  show("lookalike-screen");
+  nextPair();
+}
+
+const pairButtons = () => [...document.querySelectorAll(".pair-pick")];
+
+async function nextPair() {
+  if (round >= totalRounds) return endGame();
+
+  roundOver = false;
+  currentPair = null;
+  $("pair-retry-btn").hidden = true;
+  $("pair-question").textContent = "Loading…";
+  $("pair-feedback").textContent = "";
+  $("pair-feedback").className = "feedback";
+  for (const btn of pairButtons()) {
+    btn.disabled = true;
+    btn.className = "pair-pick";
+    btn.querySelector("img").hidden = true;
+    btn.querySelector(".pair-name").textContent = "";
+  }
+
+  const thisGame = gameId;
+  const failed = [];
+  while (pairDeck.length && failed.length < MAX_LOAD_FAILURES) {
+    const pair = pairDeck.pop();
+    try {
+      const people = await Promise.all(pair.map((wiki) => fetchCelebrity({ wiki })));
+      await Promise.all(people.map((p) => loadImage(p.image)));
+      if (thisGame !== gameId) return;
+      // Random sides, so the first-listed person isn't always on the left.
+      if (Math.random() < 0.5) people.reverse();
+      currentPair = { people, answer: Math.random() < 0.5 ? 0 : 1 };
+      break;
+    } catch (err) {
+      if (thisGame !== gameId) return;
+      if (!err.permanent) failed.push(pair);
+    }
+  }
+
+  if (!currentPair) {
+    if (!failed.length) return endGame();
+    pairDeck.unshift(...failed);
+    $("pair-question").textContent = "Couldn't load photos. Check your connection.";
+    $("pair-retry-btn").hidden = false;
+    $("pair-retry-btn").focus();
+    return;
+  }
+
+  round++;
+  updateStats();
+  const q = $("pair-question");
+  q.textContent = "Which one is ";
+  q.appendChild(document.createElement("strong")).textContent = currentPair.people[currentPair.answer].name;
+  q.append("?");
+  pairButtons().forEach((btn, i) => {
+    const img = btn.querySelector("img");
+    img.src = currentPair.people[i].image;
+    img.hidden = false;
+    btn.setAttribute("aria-label", i === 0 ? "Left photo" : "Right photo");
+    btn.disabled = false;
+  });
+}
+
+function handlePick(side) {
+  if (roundOver || !currentPair) return;
+  roundOver = true;
+  const { people, answer } = currentPair;
+  const correct = side === answer;
+  pairButtons().forEach((btn, i) => {
+    btn.disabled = true;
+    btn.querySelector(".pair-name").textContent = people[i].name;
+    btn.removeAttribute("aria-label");
+    if (i === answer) btn.classList.add("right");
+    else if (i === side) btn.classList.add("wrong");
+  });
+  const other = people[1 - answer].name;
+  $("pair-feedback").textContent = correct
+    ? `✅ Yes! The other one is ${other}. +1`
+    : `❌ Nope, that's ${other}.`;
+  $("pair-feedback").className = `feedback ${correct ? "good" : "bad"}`;
+
+  score += correct ? 1 : 0;
+  streak = correct ? streak + 1 : 0;
+  history.push({ name: `${people[answer].name} (vs ${other})`, correct, points: correct ? 1 : 0, deep: false });
+  updateStats();
+
+  const thisGame = gameId;
+  setTimeout(() => {
+    if (thisGame === gameId) nextPair();
+  }, ADVANCE_DELAY_MS);
 }
 
 // ---------- Leaderboard ----------
@@ -653,7 +766,18 @@ function renderLeaderboardControls() {
   $("leaderboard-btn").hidden = !ONLINE;
 }
 
-$("restart-btn").addEventListener("click", () => startGame());
+$("restart-btn").addEventListener("click", () => (lookalikes ? startLookalikes() : startGame()));
+$("lookalikes-btn").addEventListener("click", startLookalikes);
+$("pair-retry-btn").addEventListener("click", nextPair);
+for (const btn of document.querySelectorAll(".pair-pick")) {
+  btn.addEventListener("click", () => handlePick(Number(btn.dataset.side)));
+}
+// Left and right arrow keys pick a side too.
+document.addEventListener("keydown", (e) => {
+  if ($("lookalike-screen").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowLeft") handlePick(0);
+  if (e.key === "ArrowRight") handlePick(1);
+});
 $("change-category-btn").addEventListener("click", showCategoryPicker);
 $("home-btn").addEventListener("click", goHome);
 $("guess-form").addEventListener("submit", handleGuess);

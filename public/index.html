@@ -45,6 +45,11 @@
       </button>
       <p class="muted">Or pick a category:</p>
       <div id="category-list" class="category-list"></div>
+      <button id="lookalikes-btn" class="lookalikes-btn" type="button">
+        <span class="emoji">🪞</span>
+        <span>Lookalikes</span>
+        <span class="count">Two famous faces. Which is which?</span>
+      </button>
       <button id="leaderboard-btn" class="link-btn" type="button">🏆 Leaderboard</button>
     </section>
 
@@ -62,6 +67,24 @@
         <button id="retry-btn" type="button" class="primary" hidden>Retry</button>
       </div>
       <p id="feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section id="lookalike-screen" hidden>
+      <p id="pair-question" class="pair-question">Loading…</p>
+      <div class="pair">
+        <button type="button" class="pair-pick" data-side="0" disabled>
+          <img alt="" hidden />
+          <span class="pair-name"></span>
+        </button>
+        <button type="button" class="pair-pick" data-side="1" disabled>
+          <img alt="" hidden />
+          <span class="pair-name"></span>
+        </button>
+      </div>
+      <div class="actions retry-row">
+        <button id="pair-retry-btn" type="button" class="primary" hidden>Retry</button>
+      </div>
+      <p id="pair-feedback" class="feedback" aria-live="polite"></p>
     </section>
 
     <section id="end-screen" hidden>
@@ -108,6 +131,7 @@
   </div>
 
   <script src="celebrities.js"></script>
+  <script src="lookalikes.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
