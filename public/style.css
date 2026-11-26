@@ -343,3 +343,5 @@ body.doc-page { grid-template-columns: minmax(0, 1fr); }
 .home-link, footer a { color: var(--muted); }
 .home-link { display: inline-block; text-decoration: none; margin-bottom: 8px; }
 .home-link:hover, footer a:hover { color: var(--text); }
+.doc p a { color: var(--accent); }
+.doc p a:hover { color: var(--accent-hover); }
