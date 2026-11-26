@@ -6,8 +6,8 @@ A browser game: you see a celebrity's photo and type their name.
 
 ## Features
 
-- **534 celebrities** across Movies & TV, Music, Sports, and Public Figures, with photos from Wikipedia.
-- **Two difficulties:** Human (228 household names) and Perfect Human Specimen (306 people you'd recognize but might not be able to name).
+- **662 celebrities** across Movies & TV, Music, Sports, and Public Figures, with photos from Wikipedia.
+- **Two difficulties:** Human (228 household names) and Perfect Human Specimen (434 people you'd recognize but might not be able to name).
 - **Daily challenge:** the same 10 celebrities for everyone each day, one try per difficulty.
 - **Deep cuts:** bonus points for answering with a lesser-known name, like Jimmy Donaldson for MrBeast.
 - **Leaderboards:** one for each day's challenge, and one for each difficulty and category for random games. On desktop they sit beside the game.
