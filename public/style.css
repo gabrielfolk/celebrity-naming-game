@@ -324,3 +324,22 @@ footer { margin-top: 20px; font-size: 0.75rem; color: var(--muted); }
     grid-template-areas: "daily main top";
   }
 }
+
+/* The IT admins page (it-admins.html): a wider, left-aligned card for reading. */
+body.doc-page { grid-template-columns: minmax(0, 1fr); }
+.card.doc { max-width: 680px; min-width: 0; justify-self: center; text-align: left; line-height: 1.55; }
+.doc h1 { white-space: normal; }
+.doc h2 { margin: 26px 0 8px; font-size: 1.2rem; }
+.doc .lede { font-size: 1.05rem; }
+.doc code { font-size: 0.9em; color: var(--sage); overflow-wrap: anywhere; }
+.doc .checklist { padding: 0; list-style: none; }
+.doc .checklist li { padding: 3px 0 3px 1.6em; text-indent: -1.6em; }
+.doc .checklist li::before { content: "✓"; display: inline-block; width: 1.6em; text-indent: 0; color: var(--good); font-weight: 700; }
+.doc .spec { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.doc .spec th, .doc .spec td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.doc .spec th { color: var(--muted); font-weight: 600; }
+.doc .spec td:first-child { width: 36%; }
+.doc footer { text-align: center; }
+.home-link, footer a { color: var(--muted); }
+.home-link { display: inline-block; text-decoration: none; margin-bottom: 8px; }
+.home-link:hover, footer a:hover { color: var(--text); }

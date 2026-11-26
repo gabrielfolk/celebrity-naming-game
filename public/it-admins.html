@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1f3131" />
+  <meta name="description" content="What Who's That Celebrity? does, what it connects to, and what it stores, for IT admins reviewing the site." />
+  <title>For IT admins · Who's That Celebrity?</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="doc-page">
+  <main class="card doc">
+    <a class="home-link" href="./">← Back to the game</a>
+    <h1>For IT admins</h1>
+    <p class="lede">
+      Who's That Celebrity? is a free browser game. It shows a photo of a well-known person and the
+      player types their name. A game is 10 photos and takes a few minutes. This page covers what you
+      need to decide whether to allow it on your network.
+    </p>
+
+    <h2>At a glance</h2>
+    <ul class="checklist">
+      <li>No ads, analytics or tracking scripts</li>
+      <li>No cookies</li>
+      <li>No accounts, logins or email addresses</li>
+      <li>No chat, messaging or contact between players</li>
+      <li>No purchases, payments or gambling</li>
+      <li>No downloads, plugins, pop-ups or browser extensions</li>
+      <li>No embedded videos, audio or third-party widgets</li>
+    </ul>
+
+    <h2>Domains to allow</h2>
+    <p>The game only connects to these three hosts. Its Content Security Policy blocks every other one.</p>
+    <table class="spec">
+      <thead><tr><th>Host</th><th>What it's for</th></tr></thead>
+      <tbody>
+        <tr><td><code>whosthatceleb.com</code></td><td>The game itself and its leaderboard (<code>/api/leaderboard.php</code>)</td></tr>
+        <tr><td><code>en.wikipedia.org</code></td><td>Each person's name and photo link, from the Wikipedia REST API</td></tr>
+        <tr><td><code>upload.wikimedia.org</code></td><td>The photos, which are Wikipedia thumbnails</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">
+      If Wikipedia or Wikimedia is blocked, the game loads but can't show any photos.
+      Everything is served over HTTPS (with HSTS).
+    </p>
+
+    <h2>Content</h2>
+    <p>
+      The people are actors, musicians, athletes and public figures such as world leaders. Each photo
+      is the main image from that person's English Wikipedia article. Answers are typed and checked in
+      the browser. There's no other text from players apart from leaderboard nicknames.
+    </p>
+
+    <h2>Leaderboard nicknames</h2>
+    <p>
+      The only thing players can enter that others see is an optional nickname for the leaderboard.
+      The server limits it to 20 letters, numbers, spaces and <code>. _ - '</code>, so links and
+      contact details can't be posted. It also runs a basic offensive-word filter and shows nicknames
+      as plain text only. A filter like this can't catch everything.
+    </p>
+
+    <h2>What's stored</h2>
+    <table class="spec">
+      <thead><tr><th>Where</th><th>What</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>The browser (<code>localStorage</code>)</td>
+          <td>A random player ID, the last nickname used, and which daily challenges were played. Clearing site data removes them all.</td>
+        </tr>
+        <tr>
+          <td>The server, for players who submit a score</td>
+          <td>The nickname, the score, the random player ID and the time. No names, emails or device details.</td>
+        </tr>
+        <tr>
+          <td>The server, to limit abuse</td>
+          <td>A one-way hash of the connection's IP address, never the address itself, deleted after about a day.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Network use</h2>
+    <p>
+      The page, script and styles are small and are loaded once. After that, each round loads one
+      Wikipedia photo and a short Wikipedia summary. A finished game sends at most one score
+      submission, and each connection can submit at most 30 an hour.
+    </p>
+
+    <footer>Photos from Wikipedia / Wikimedia Commons.</footer>
+  </main>
+</body>
+</html>

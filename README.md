@@ -78,6 +78,7 @@ Everything in `public/` is the website:
 - `celebrities.js`: the list of celebrities by category. Each category has a `people` list (Human) and a `hard` list (Perfect Human Specimen). Each entry is a Wikipedia page title, plus any other popular names that count as correct (`aliases`) and any lesser-known names worth the deep-cut bonus (`deep`).
 - `game.js`: the game logic. It fetches photos from the Wikipedia REST API, checks answers, runs the daily challenge (a shuffle seeded by the date, so everyone gets the same deck), and talks to the leaderboard.
 - `index.html` / `style.css`: the page and its styling. The colours come from a ten-colour dusk palette.
+- `it-admins.html`: a page for IT admins deciding whether to allow the site: what it connects to (only this site, Wikipedia and Wikimedia), what it stores, and what it doesn't do (no ads, tracking, cookies, accounts or chat). The game's footer links to it. Update it if any of that changes.
 - `beach.svg`: the background, a beach at dusk with the White Cliffs of Dover and boats in the Channel, drawn with the same palette.
 - `api/leaderboard.php`: the leaderboard API.
 
